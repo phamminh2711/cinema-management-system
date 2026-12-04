@@ -1,0 +1,13 @@
+.DS_Store
+.idea/
+*.iml
+.vscode/
+cinema-backend/target/
+!.mvn/wrapper/maven-wrapper.jar
+
+cinema-frontend/node_modules/
+cinema-frontend/.next/
+cinema-frontend/out/
+.env
+.env.*
+!.env.example

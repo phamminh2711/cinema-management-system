@@ -1,0 +1,30 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: cinema-backend
+  datasource:
+    url: jdbc:mysql://localhost:3306/cinema_db?useSSL=false&serverTimezone=Asia/Ho_Chi_Minh&allowPublicKeyRetrieval=true
+    username: root
+    password: rootpassword
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/cinema_catalog
+    redis:
+      host: localhost
+      port: 6379
+
+app:
+  jwt:
+    secret: "ChangeThisToAStrong256BitBase64SecretKeyForCinemaSystem2026"
+    access-token-expiration-ms: 900000      # 15 phút
+    refresh-token-expiration-ms: 604800000  # 7 ngày
