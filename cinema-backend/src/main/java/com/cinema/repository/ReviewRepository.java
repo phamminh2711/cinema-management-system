@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface ReviewRepository extends MongoRepository<Review, String> {
     List<Review> findByMovieIdOrderByCreatedAtDesc(String movieId);
+    boolean existsByMovieIdAndUserId(String movieId, Long userId);
 }

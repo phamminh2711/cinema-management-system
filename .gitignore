@@ -11,3 +11,7 @@ cinema-frontend/out/
 .env
 .env.*
 !.env.example
+
+# Local Maven cache for fast Docker build
+cinema-backend/.m2/*
+!cinema-backend/.m2/.keep

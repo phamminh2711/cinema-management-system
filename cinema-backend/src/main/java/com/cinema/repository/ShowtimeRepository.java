@@ -14,6 +14,8 @@ public interface ShowtimeRepository extends JpaRepository<Showtime, Long> {
             String movieMongoId, LocalDateTime start, LocalDateTime end
     );
 
+    List<Showtime> findByStartTimeBetweenOrderByStartTimeAsc(LocalDateTime start, LocalDateTime end);
+
     @Query("""
         SELECT COUNT(s) > 0 FROM Showtime s
         WHERE s.room.id = :roomId
@@ -25,5 +27,23 @@ public interface ShowtimeRepository extends JpaRepository<Showtime, Long> {
             @Param("roomId") Long roomId,
             @Param("startTime") LocalDateTime startTime,
             @Param("endTime") LocalDateTime endTime
+    );
+
+    @Query("""
+        SELECT s FROM Showtime s
+        JOIN FETCH s.room r
+        JOIN FETCH r.cinema c
+        WHERE s.status <> com.cinema.entity.enums.ShowtimeStatus.CANCELLED
+          AND (:movieMongoId IS NULL OR s.movieMongoId = :movieMongoId)
+          AND (:cinemaId IS NULL OR c.id = :cinemaId)
+          AND s.startTime >= :startOfDay
+          AND s.startTime <= :endOfDay
+        ORDER BY s.startTime ASC
+    """)
+    List<Showtime> searchShowtimes(
+            @Param("movieMongoId") String movieMongoId,
+            @Param("cinemaId") Long cinemaId,
+            @Param("startOfDay") LocalDateTime startOfDay,
+            @Param("endOfDay") LocalDateTime endOfDay
     );
 }

@@ -16,9 +16,9 @@ spring:
     properties:
       hibernate:
         format_sql: true
+  mongodb:
+    uri: ${SPRING_MONGODB_URI:mongodb://localhost:27017/cinema_catalog}
   data:
-    mongodb:
-      uri: mongodb://localhost:27017/cinema_catalog
     redis:
       host: localhost
       port: 6379
@@ -28,3 +28,16 @@ jwt:
   access-token-expiration-ms: 900000      # 15 phút
   refresh-token-expiration-ms: 604800000  # 7 ngày
 
+vnpay:
+  tmn-code: CGV01234
+  hash-secret: SANDBOXSECRETKEYFORVNPAYINTEGRATION2026TLU
+  pay-url: https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
+  return-url: http://localhost:3000/payment/result
+
+momo:
+  partner-code: MOMO
+  access-key: F8BBA842ECF85
+  secret-key: K951B6PE1waDMi640xX08PD3vg6EkVlz
+  endpoint: https://test-payment.momo.vn/v2/gateway/api/create
+  redirect-url: http://localhost:3000/payment/result
+  ipn-url: http://localhost:8080/api/v1/payments/momo-ipn

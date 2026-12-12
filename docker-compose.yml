@@ -4,13 +4,18 @@ services:
     container_name: cinema-mysql
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: cinema_db
       MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: cinema_db
       TZ: Asia/Ho_Chi_Minh
     ports:
       - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-prootpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
     networks:
       - cinema-network
 
@@ -20,10 +25,16 @@ services:
     restart: unless-stopped
     environment:
       MONGO_INITDB_DATABASE: cinema_catalog
+      TZ: Asia/Ho_Chi_Minh
     ports:
       - "27017:27017"
     volumes:
       - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
     networks:
       - cinema-network
 
@@ -36,6 +47,62 @@ services:
       - "6379:6379"
     volumes:
       - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - cinema-network
+
+  backend:
+    build:
+      context: ./cinema-backend
+      dockerfile: Dockerfile
+    container_name: cinema-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8080
+      TZ: Asia/Ho_Chi_Minh
+      JAVA_TOOL_OPTIONS: -Duser.timezone=Asia/Ho_Chi_Minh
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/cinema_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: rootpassword
+      SPRING_MONGODB_URI: mongodb://mongodb:27017/cinema_catalog
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      JWT_SECRET: CinemaManagementSystemSecretKeyForJwtAuthentication2026ThangLongUniversity
+      VNPAY_TMN_CODE: CGV01234
+      VNPAY_HASH_SECRET: SANDBOXSECRETKEYFORVNPAYINTEGRATION2026TLU
+      VNPAY_RETURN_URL: http://localhost:3000/payment/result
+      MOMO_REDIRECT_URL: http://localhost:3000/payment/result
+      MOMO_IPN_URL: http://localhost:8080/api/v1/payments/momo-ipn
+    ports:
+      - "8080:8080"
+    networks:
+      - cinema-network
+
+  frontend:
+    build:
+      context: ./cinema-frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8080/api/v1
+    container_name: cinema-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8080/api/v1
+    ports:
+      - "3000:3000"
     networks:
       - cinema-network
 
